@@ -269,12 +269,14 @@ export default function App() {
       </div>
 
       {/* ── MODAL ── */}
-      <HabitModal
-        open={modalOpen}
-        initial={editTarget}
-        onSave={handleModalSave}
-        onClose={handleModalClose}
-      />
+      {modalOpen && (
+        <HabitModal
+          key={editTarget?.id ?? 'new'}
+          initial={editTarget}
+          onSave={handleModalSave}
+          onClose={handleModalClose}
+        />
+      )}
     </div>
   );
 }

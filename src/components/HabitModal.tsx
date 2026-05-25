@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Sparkles } from 'lucide-react';
 import type { Habit, HabitCategory } from '../types';
 
 interface HabitModalProps {
-  open: boolean;
   initial?: Habit | null;
   onSave: (data: Omit<Habit, 'id' | 'createdAt'>) => void;
   onClose: () => void;
@@ -24,22 +23,16 @@ const PRESET_COLORS = [
   '#f472b6', '#facc15', '#34d399', '#f87171',
 ];
 
-export const HabitModal: React.FC<HabitModalProps> = ({ open, initial, onSave, onClose }) => {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<HabitCategory>('Code');
-  const [color, setColor] = useState('#38bdf8');
+export const HabitModal: React.FC<HabitModalProps> = ({ initial, onSave, onClose }) => {
+  const [title, setTitle] = useState(() => initial?.title ?? '');
+  const [category, setCategory] = useState<HabitCategory>(() => initial?.category ?? 'Code');
+  const [color, setColor] = useState(() => initial?.color ?? '#38bdf8');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
-      setTitle(initial?.title ?? '');
-      setCategory(initial?.category ?? 'Code');
-      setColor(initial?.color ?? '#38bdf8');
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [open, initial]);
-
-  if (!open) return null;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
